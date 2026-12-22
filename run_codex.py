@@ -55,12 +55,14 @@ def main():
     def work(job):
         prompt, run = job
         row = {"model": args.model, "prompt_id": prompt["id"], "run": run, **ask(args.model, prompt["prompt"])}
+        if row["exit_code"] != 0 or not row["reply"]:
+            return
         with LOCK, open(out, "a") as file:
             file.write(json.dumps(row, ensure_ascii=False) + "\n")
 
     with ThreadPoolExecutor(args.workers) as pool:
         list(pool.map(work, jobs))
-    print(f"{len(jobs)} replies saved to {out}")
+    print(f"{len(jobs)} prompts run, see {out}")
 
 
 main()
